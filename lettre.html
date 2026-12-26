@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For you</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Caveat:wght@400;600&family=Parisienne&family=Petit+Formal+Script&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   1. SETTINGS — THIS IS WHERE YOU CHANGE EVERYTHING
+   ============================================================ */
+:root {
+  /* --- Home page colours --- */
+  --fond-nuit-1: #0d0b14;
+  --fond-nuit-2: #1a1526;
+  --couleur-etoiles: #e8dff5;
+  --couleur-bouton: #d9c7a3;
+  --couleur-texte-bouton: #1a1526;
+
+  /* --- Letter colours --- */
+  --papier: #f4ecdc;
+  --encre: #2b2620;
+  --encre-douce: #5a5045;
+
+  /* --- Animation speed (in seconds) --- */
+  --vitesse-particules: 18s;
+  --vitesse-apparition: 1.4s;
+
+  /* --- YOUR BACKGROUND IMAGE --- */
+  --image-fond: url("mon-design.jpg.jpg");
+
+  /* --- Image size: 70% = smaller, 85% = bigger --- */
+  --taille-image: 70%;
+}
+
+/* ============================================================
+   2. STRUCTURE
+   ============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  background: var(--fond-nuit-1);
+  color: var(--couleur-etoiles);
+  overflow-x: hidden;
+}
+
+/* ---------- PAGE 1: HOME ---------- */
+#accueil {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--fond-nuit-1);
+  background-image: var(--image-fond);
+  background-size: auto var(--taille-image);
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 10;
+  transition: opacity 1.2s ease, visibility 1.2s;
+}
+
+#accueil::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(13, 11, 20, 0.25);
+  z-index: 1;
+  pointer-events: none;
+}
+
+#accueil.sortie {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* The particle sky */
+#ciel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.etoile {
+  position: absolute;
+  background: var(--couleur-etoiles);
+  border-radius: 50%;
+  opacity: 0;
+  animation: monter var(--vitesse-particules) linear infinite;
+}
+
+@keyframes monter {
+  0%   { transform: translateY(0) scale(0.6); opacity: 0; }
+  15%  { opacity: 0.7; }
+  85%  { opacity: 0.5; }
+  100% { transform: translateY(-110vh) scale(1); opacity: 0; }
+}
+
+/* The title */
+.titre-accueil {
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 300;
+  letter-spacing: 0.15em;
+  text-align: center;
+  padding: 0 1.5rem;
+  opacity: 0;
+  animation: apparaitre var(--vitesse-apparition) ease forwards 0.3s;
+  position: relative;
+  z-index: 3;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.8), 0 0 60px rgba(0, 0, 0, 0.6);
+}
+
+.sous-titre {
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  font-style: italic;
+  color: #cfc3b0;
+  letter-spacing: 0.08em;
+  margin-top: 1rem;
+  opacity: 0;
+  animation: apparaitre var(--vitesse-apparition) ease forwards 1s;
+  position: relative;
+  z-index: 3;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.9);
+}
+
+@keyframes apparaitre {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* The Enter button */
+#bouton-entrer {
+  margin-top: 3.5rem;
+  padding: 1rem 3rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--couleur-texte-bouton);
+  background: var(--couleur-bouton);
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  opacity: 0;
+  animation: apparaitre var(--vitesse-apparition) ease forwards 1.8s;
+  position: relative;
+  z-index: 3;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+#bouton-entrer:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(217, 199, 163, 0.35);
+}
+
+#bouton-entrer::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 1px solid var(--couleur-bouton);
+  border-radius: 3px;
+  opacity: 0;
+  animation: pulser 3s ease-in-out infinite 3s;
+}
+
+@keyframes pulser {
+  0%, 100% { opacity: 0; transform: scale(1); }
+  50%      { opacity: 0.35; transform: scale(1.04); }
+}
+
+/* ---------- PAGES 2 AND 3: THE LETTERS ---------- */
+#lettre, #page3 {
+  display: none;
+  min-height: 100vh;
+  padding: 4rem 1.5rem;
+  background: #1c1712;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+#lettre.visible, #page3.visible {
+  display: flex;
+  animation: apparaitre 1.2s ease forwards;
+}
+
+/* ---------- THE PAPER SHEET ---------- */
+.feuille {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  background: var(--papier);
+  color: var(--encre);
+  padding: clamp(2.5rem, 7vw, 5rem) clamp(2rem, 6vw, 4.5rem);
+  border-radius: 1px;
+  transform: rotate(0deg);
+  box-shadow:
+    0 1px 2px rgba(0,0,0,0.2),
+    0 18px 50px rgba(0,0,0,0.55),
+    0 40px 80px rgba(0,0,0,0.35),
+    inset 0 0 100px rgba(190, 165, 120, 0.18);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(200, 180, 140, 0.10) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(190, 170, 130, 0.10) 0%, transparent 45%),
+    repeating-linear-gradient(
+      92deg,
+      transparent,
+      transparent 3px,
+      rgba(150, 130, 95, 0.022) 3px,
+      rgba(150, 130, 95, 0.022) 4px
+    );
+}
+
+.feuille::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 40px;
+  background: linear-gradient(180deg, rgba(120, 100, 70, 0.10), transparent);
+  pointer-events: none;
+}
+
+/* ---------- THE HANDWRITING ---------- */
+.date {
+  font-family: 'Parisienne', cursive;
+  font-size: 1.25rem;
+  color: var(--encre-douce);
+  text-align: right;
+  margin-bottom: 2.5rem;
+}
+
+.corps-lettre {
+  font-family: 'Parisienne', cursive;
+  font-size: clamp(1.25rem, 2.8vw, 1.6rem);
+  line-height: 2.1;
+  color: var(--encre);
+  letter-spacing: 0.01em;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.corps-lettre p {
+  margin-bottom: 1.6rem;
+  text-indent: 1.5rem;
+}
+
+/* the first line, like "Dear Emily" in the reference */
+.corps-lettre p:first-child {
+  text-indent: 0;
+  font-size: clamp(1.25rem, 2.8vw, 1.6rem);
+  margin-bottom: 2rem;
+}
+
+.signature {
+  font-family: 'Parisienne', cursive;
+  font-size: 1.9rem;
+  color: #3a332b;
+  text-align: right;
+  margin-top: 2.5rem;
+}
+
+/* ---------- BACK BUTTON: fixed top left ---------- */
+.nav-gauche {
+  position: fixed;
+  top: 1.5rem;
+  left: 1.5rem;
+  background: none;
+  border: none;
+  color: #8a7a63;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.3s;
+  z-index: 20;
+}
+
+.nav-gauche:hover { opacity: 1; }
+
+/* ---------- CONTINUE BUTTON: bottom of the sheet ---------- */
+.nav-droite {
+  display: block;
+  margin: 2.5rem auto 0;
+  padding: 0.8rem 2.2rem;
+  background: none;
+  border: 1px solid rgba(90, 80, 69, 0.35);
+  border-radius: 2px;
+  color: var(--encre-douce);
+  font-family: 'Parisienne', cursive;
+  font-size: 1.4rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s;
+}
+
+.nav-droite:hover {
+  background: rgba(90, 80, 69, 0.08);
+  border-color: rgba(90, 80, 69, 0.6);
+}
+
+@media (max-width: 600px) {
+  #lettre, #page3 { padding: 3rem 0.8rem; }
+  .nav-gauche { top: 0.8rem; left: 0.8rem; }
+  #accueil { background-position: center 40%; }
+  .corps-lettre { text-align: left; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     PAGE 1 — HOME
+     ============================================================ -->
+<div id="accueil">
+  <div id="ciel"></div>
+
+  <h1 class="titre-accueil">Something for you</h1>
+  <p class="sous-titre">a letter, just for you</p>
+
+  <button id="bouton-entrer">Enter</button>
+</div>
+
+<!-- ============================================================
+     PAGE 2 — FIRST LETTER
+     ⚠️ WRITE YOUR TEXT HERE ⚠️
+     ============================================================ -->
+<div id="lettre">
+  <button class="nav-gauche" id="retour">← back</button>
+
+  <div class="feuille">
+
+    <div class="date">Paris, December 3rd</div>
+
+    <div class="corps-lettre">
+      <p>My dearest Levan Emerald Jagmis,</p>
+
+      <p>I made this, to be honest with you and with this I will be honest with myself. It's taking so much time to accept the fact that I start liking you more than a friend, and I wouldn't let myself accept this situation because it's means that I was opening a side of myself that was never really open.
+I thought at first that I was just confused, how could I like someone I never saw, never heard, how would I start falling for someone throught text, so I started thinking hard about it, putting everything on the table and accepting the fact I do like you and I was ashamed about it, not about the feeling part but more about the situation. So for months I kept it to myself, i'm not the best at telling how I feel, especially in English but I need to tell you this, I can't keep it anymore</p>
+
+      <p>You were in my mind in anything I could relate to love. "Love" was never only a word, it was the most beautiful thing that could happen to me. It was like having my heart burning for something I desire so much, so much that I knew it would hurt in the end. I start falling not for your body or anything like that, it's never been an option, it was for your mind, your eyes, your smile. I was slowly drowning in it without rushing to go back up. I let myself be consume by it, every inch of my heart was being consume by it. You were and you are the sun throught my moon. Every time i spoke to you, you were the smile I needed, the talk I was waiting, and I know i'm wrong about all of this, but I couldn't bring myself to stop. Because if it means to drown in the darkness to simply talk to you, I am okay with it.</p>
+
+      <p>You're the first woman, I feel like this, the only one to make me feel like this. I can't really explain how I feel because it's beyond any words, but you are the only woman I see, the only I truly care and want.
+The things is, I don't even know what i'm feeling, I never ever felt like this, I don't even know what's happening in my heart or my brain, I don't know what the emotions of love truly is or even the feeling of joy but what I feel for you is deeper than I ever felt or imagined.  
+Because I don't see it as a potentially having you as my girlfriend but rather as being able to show you love from a differents point of view and maybe become a boyfriends and husband than a father, because this text is not a reality of what I have recently experienced for you, but rather a way to try to show you that what I feel is real. I no longer want to hide behind each of my thoughts. I know by writing this, I could lose you but I want to stay in line with you and myself.</p>
+
+    </div>
+
+    <button class="nav-droite" id="vers-page3">continue →</button>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE 3 — SECOND LETTER
+     ⚠️ WRITE YOUR TEXT HERE ⚠️
+     ============================================================ -->
+<div id="page3">
+  <button class="nav-gauche" id="retour3">← back</button>
+
+  <div class="feuille">
+
+    <div class="date">Paris, December 3rd</div>
+
+    <div class="corps-lettre">
+
+      <p>Because no distance will be able to stop me for what I feel, not an ocean, not a phone, none of that will be able to challenge me and I know that distance isn't always easy but when I love, When I care, nothing stop me at what I can't cross, what I can't reach or embrace. 
+And if I have to be fair with you, I have to introduce myself again, I am a trans man, I don't really like to say it because it's feel like people start seing me naked but if I want to be accepted and truly understood I need you to know. Because i'm still complexed by it because knowing i could maybe never be truly a father is hurting a bit but it's not somethings i'm ashamed of. And I know that this is something not accepted by everyone especially in love and I completely understand, that's why I have to tell you.</p>
+
+      <p>Moreover, i'm not sending this to you, telling myself that I want you, but that I would like to learn more about you, knowing that I would like to have a future with you in it, because your heart isn't behind a screen but something I want to make vibrate face to face, i'm not trying to tell you " I love you " and there you go. I'm trying to show you the reality of my thoughts, because for me, this message would have preferred to be said in person or by letter, but it would be strange to ask you for you address, I am still a stranger, so my only way to reach you was by message.
+
+ I leave you the choice to answer or not, I won't be mad at you for choosing the choice that make you feel at peace, you choice is more important than all of this and if you want to answer even a long time after you can. I want you to be in your right to do what you feel. Everything you feel, I will accept it because I understand that receiving this could be strange because how can someone start liking someone who he never saw, but my heart chooses you without leaving me the choice.
+And for maybe the last time I want you to know how truly you are beautiful, breath taking like a muse being paint by her lover. I'm sorry I don't really know how to explain what i feel in English I hope you understood my words and i'm sorry again </p>
+    </div>
+
+    <div class="signature">— Cody</div>
+
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   3. THE PARTICLES
+   ============================================================ */
+const NOMBRE_ETOILES = 60;
+const ciel = document.getElementById('ciel');
+
+for (let i = 0; i < NOMBRE_ETOILES; i++) {
+  const etoile = document.createElement('div');
+  etoile.className = 'etoile';
+
+  const taille = Math.random() * 2.5 + 1;
+  etoile.style.width = taille + 'px';
+  etoile.style.height = taille + 'px';
+  etoile.style.left = Math.random() * 100 + '%';
+  etoile.style.top = (100 + Math.random() * 20) + '%';
+
+  const duree = 12 + Math.random() * 14;
+  etoile.style.animationDuration = duree + 's';
+  etoile.style.animationDelay = (Math.random() * duree) + 's';
+
+  ciel.appendChild(etoile);
+}
+
+/* ============================================================
+   4. NAVIGATION BETWEEN PAGES
+   ============================================================ */
+const accueil = document.getElementById('accueil');
+const lettre  = document.getElementById('lettre');
+const page3   = document.getElementById('page3');
+
+function afficher(page) {
+  accueil.classList.add('sortie');
+  lettre.classList.remove('visible');
+  page3.classList.remove('visible');
+
+  if (page === accueil) {
+    accueil.classList.remove('sortie');
+  } else {
+    page.classList.add('visible');
+  }
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('bouton-entrer').addEventListener('click', () => {
+  accueil.classList.add('sortie');
+  setTimeout(() => {
+    lettre.classList.add('visible');
+    window.scrollTo(0, 0);
+  }, 900);
+});
+
+document.getElementById('retour').addEventListener('click', () => afficher(accueil));
+document.getElementById('vers-page3').addEventListener('click', () => afficher(page3));
+document.getElementById('retour3').addEventListener('click', () => afficher(lettre));
+</script>
+
+</body>
+</html>
+
+
